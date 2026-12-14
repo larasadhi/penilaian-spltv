@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instrumen Penilaian Proses & Hasil Belajar - SPLTV</title>
+  <!-- Library SheetJS untuk export langsung ke file Excel (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Header Identitas */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 24px 20px;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.15);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .badge-platform {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p.subtitle {
+      font-size: 0.94rem;
+      color: #dbeafe;
+    }
+
+    /* Kartu Identitas Pembelajaran */
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-item .value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-item input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    .info-item input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Bar Navigasi Tab & Aksi */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-excel {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-excel:hover {
+      background-color: var(--success-hover);
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-reset:hover {
+      background-color: #fef2f2;
+    }
+
+    /* Petunjuk Pengisian */
+    .petunjuk-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .petunjuk-bar strong {
+      color: var(--text-main);
+    }
+
+    .petunjuk-meta {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.83rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Accordion Rubrik */
+    .rubric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .rubric-header {
+      background: var(--primary-light);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rubric-header h3 {
+      font-size: 0.94rem;
+      color: var(--primary);
+    }
+
+    .rubric-content {
+      padding: 16px;
+      overflow-x: auto;
+      display: none;
+    }
+
+    .rubric-content.open {
+      display: block;
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 760px;
+    }
+
+    .rubric-table th, .rubric-table td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .rubric-table th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Filter Kelompok */
+    .group-filter {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .filter-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Kartu Penilaian Kelompok */
+    .group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 18px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .group-header {
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .g-merah { background: #fef2f2; color: #991b1b; border-left: 5px solid #dc2626; }
+    .g-kuning { background: #fefce8; color: #854d0e; border-left: 5px solid #eab308; }
+    .g-biru { background: #eff6ff; color: #1e40af; border-left: 5px solid #2563eb; }
+    .g-hijau { background: #f0fdf4; color: #166534; border-left: 5px solid #16a34a; }
+    .g-ungu { background: #faf5ff; color: #6b21a8; border-left: 5px solid #9333ea; }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table.assess-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    table.assess-table th, table.assess-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    table.assess-table th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    table.assess-table th.col-name {
+      text-align: left;
+      width: 220px;
+    }
+
+    .student-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .student-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .group-badge-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Tombol Skor 1-4 */
+    .score-group {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .score-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .score-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .score-btn.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .num-cell {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .final-score {
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-block;
+      min-width: 54px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <span class="badge-platform">Platform Penilaian Digital Guru</span>
+      <h1>Instrumen Penilaian Proses &amp; Hasil Belajar</h1>
+      <p class="subtitle">Lembar Penilaian DPL, Penilaian LKPD, dan Presentasi Hasil Diskusi</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Identitas Pembelajaran -->
+    <section class="info-card">
+      <div class="info-item">
+        <label>Mata Pelajaran</label>
+        <div class="value">Matematika (Fase E / Semester I)</div>
+      </div>
+      <div class="info-item">
+        <label>Materi Pokok</label>
+        <div class="value">Sistem Persamaan Linear Tiga Variabel (SPLTV)</div>
+      </div>
+      <div class="info-item">
+        <label for="className">Kelas</label>
+        <input type="text" id="className" placeholder="Contoh: X-A / X-1..." />
+      </div>
+      <div class="info-item">
+        <label for="teacherName">Nama Guru</label>
+        <input type="text" id="teacherName" placeholder="Ketik nama guru di sini..." />
+      </div>
+    </section>
+
+    <!-- Navigasi Tab & Tombol Unduh -->
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-kritis" onclick="switchTab('kritis')">1. DPL Bernalar Kritis</button>
+        <button class="tab-btn" id="tab-kolaborasi" onclick="switchTab('kolaborasi')">2. DPL Kolaborasi</button>
+        <button class="tab-btn" id="tab-lkpd" onclick="switchTab('lkpd')">3. Penilaian LKPD</button>
+        <button class="tab-btn" id="tab-presentasi" onclick="switchTab('presentasi')">4. Presentasi Kelompok</button>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-reset" onclick="resetAllData()">Reset Data</button>
+        <button class="btn btn-excel" onclick="exportToExcel()">⬇ Unduh Rekap Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <!-- Petunjuk Pengisian Dinamis Sesuai Tab -->
+    <div class="petunjuk-bar" id="petunjuk-bar"></div>
+
+    <!-- Accordion Panduan Rubrik -->
+    <div class="rubric-box">
+      <div class="rubric-header" onclick="toggleRubric()">
+        <h3 id="rubric-title">📖 Lihat Keterangan Rubrik Penilaian</h3>
+        <span id="rubric-toggle-icon">▼ Tampilkan</span>
+      </div>
+      <div class="rubric-content" id="rubric-content"></div>
+    </div>
+
+    <!-- Filter Kelompok (Khusus Penilaian Individu DPL) -->
+    <div class="group-filter" id="group-filter">
+      <button class="filter-pill active" onclick="filterGroup('all', this)">Semua Kelompok</button>
+      <button class="filter-pill" onclick="filterGroup(0, this)">Kelompok 1 (Merah)</button>
+      <button class="filter-pill" onclick="filterGroup(1, this)">Kelompok 2 (Kuning)</button>
+      <button class="filter-pill" onclick="filterGroup(2, this)">Kelompok 3 (Biru)</button>
+      <button class="filter-pill" onclick="filterGroup(3, this)">Kelompok 4 (Hijau)</button>
+      <button class="filter-pill" onclick="filterGroup(4, this)">Kelompok 5 (Ungu)</button>
+    </div>
+
+    <!-- Kontainer Tabel Penilaian -->
+    <div id="assessment-container"></div>
+  </main>
+
+  <script>
+    // Data Kelompok sesuai Modul Ajar
+    const GROUPS = [
+      { id: 0, name: "Kelompok 1 (Merah)", css: "g-merah", color: "#dc2626" },
+      { id: 1, name: "Kelompok 2 (Kuning)", css: "g-kuning", color: "#eab308" },
+      { id: 2, name: "Kelompok 3 (Biru)", css: "g-biru", color: "#2563eb" },
+      { id: 3, name: "Kelompok 4 (Hijau)", css: "g-hijau", color: "#16a34a" },
+      { id: 4, name: "Kelompok 5 (Ungu)", css: "g-ungu", color: "#9333ea" }
+    ];
+
+    // Seluruh Instrumen & Rubrik Persis Sesuai File Perangkat Pembelajaran SPLTV.pdf
+    const INSTRUMENTS = {
+      kritis: {
+        mode: "student",
+        title: "Instrumen Penilaian Dimensi Profil Lulusan Bernalar Kritis",
+        rubricTitle: "Tabel Keterangan Rubrik Penilaian Dimensi Profil Lulusan Bernalar Kritis",
+        sheetName: "DPL Bernalar Kritis",
+        maxScore: 12,
+        instruction: "Lembar observasi ini diisi oleh guru selama proses diskusi kelompok (Sintaks 2–5) hingga presentasi hasil diskusi (Sintaks 6). Pilih skor 1, 2, 3, atau 4 sesuai dengan perilaku yang ditunjukkan peserta didik.",
+        shortAspects: [
+          "Berpikir Logis Dalam Menguraikan Informasi & Menyusun Model Matematika",
+          "Menganalisis Masalah & Menentukan Strategi Penyelesaian Dengan Tepat",
+          "Menghasilkan Kesimpulan & Pembuktian Yang Akurat Berdasarkan Bukti Perhitungan"
+        ],
+        details: [
+          {
+            no: 1,
+            aspek: "Berpikir secara logis dalam menguraikan informasi dan menyusun model matematika",
+            s1: "Tidak menunjukkan pemikiran logis dalam menguraikan informasi menu dan hanya mengikuti anggota lain tanpa memahami alasan.",
+            s2: "Mengemukakan pendapat dalam diskusi, namun alasan dalam menguraikan informasi atau menyusun model matematika SPLTV masih keliru.",
+            s3: "Mampu menguraikan informasi paket menu dan menjelaskan penyusunan model matematika SPLTV secara logis dan cukup runtut.",
+            s4: "Sangat aktif berpikir logis, mampu menguraikan informasi secara tepat, menjelaskan pemisalan variabel hingga model SPLTV secara runtut, serta membantu teman memahaminya."
+          },
+          {
+            no: 2,
+            aspek: "Menganalisis permasalahan untuk menentukan strategi penyelesaian dengan tepat",
+            s1: "Tidak terlibat dalam menganalisis permasalahan dan bergantung sepenuhnya pada anggota kelompok lain.",
+            s2: "Berusaha menganalisis permasalahan, namun pendapat terkait pemilihan strategi penyelesaian SPLTV (eliminasi/substitusi/campuran) masih kurang tepat.",
+            s3: "Mampu menganalisis permasalahan dan menentukan strategi penyelesaian SPLTV yang tepat disertai alasan yang logis saat berdiskusi.",
+            s4: "Menganalisis permasalahan dengan sangat cermat, memberikan argumen yang kuat, dan berkontribusi aktif menentukan strategi penyelesaian SPLTV yang paling efisien."
+          },
+          {
+            no: 3,
+            aspek: "Menghasilkan kesimpulan dan pembuktian yang akurat berdasarkan bukti perhitungan",
+            s1: "Menyampaikan kesimpulan pembuktian klaim harga paket yang tidak sesuai dengan bukti perhitungan kelompok.",
+            s2: "Menyampaikan kesimpulan pembuktian klaim harga paket, namun alasannya belum sepenuhnya akurat atau kurang didukung bukti hitungan.",
+            s3: "Menyampaikan kesimpulan pembuktian klaim harga paket (benar/salah) secara akurat berdasarkan hasil perhitungan dan verifikasi kelompok.",
+            s4: "Menyampaikan kesimpulan pembuktian klaim harga paket dengan sangat akurat, logis, dan didukung argumen matematis yang kuat berdasarkan bukti perhitungan."
+          }
+        ]
+      },
+      kolaborasi: {
+        mode: "student",
+        title: "Instrumen Penilaian Dimensi Profil Lulusan Kolaborasi",
+        rubricTitle: "Tabel Keterangan Rubrik Penilaian Dimensi Profil Lulusan Kolaborasi",
+        sheetName: "DPL Kolaborasi",
+        maxScore: 12,
+        instruction: "Lembar observasi ini diisi oleh guru selama proses diskusi kelompok (Sintaks 2–5) hingga presentasi hasil diskusi (Sintaks 6). Pilih skor 1, 2, 3, atau 4 sesuai dengan perilaku yang ditunjukkan peserta didik.",
+        shortAspects: [
+          "Berpartisipasi Aktif Dengan Memberikan Ide",
+          "Berkomunikasi Secara Efektif",
+          "Saling Menghargai Pendapat Satu Sama Lain"
+        ],
+        details: [
+          {
+            no: 1,
+            aspek: "Berpartisipasi aktif dengan memberikan ide",
+            s1: "Tidak memberikan ide, diam saja, dan tidak terlibat dalam diskusi kelompok.",
+            s2: "Sesekali memberikan ide, namun masih kurang terlibat aktif dalam menyelesaikan tugas kelompok.",
+            s3: "Memberikan ide yang membantu kelompok dalam menyusun model dan menyelesaikan SPLTV.",
+            s4: "Sangat aktif dalam diskusi, memberikan ide-ide yang tepat dan membantu kelompok menemukan strategi penyelesaian serta kesimpulan yang akurat."
+          },
+          {
+            no: 2,
+            aspek: "Berkomunikasi secara efektif",
+            s1: "Tidak menyuarakan pendapat atau komunikasi yang disampaikan tidak jelas.",
+            s2: "Komunikasi cukup sering dilakukan, namun pembicaraan kurang fokus pada permasalahan SPLTV yang sedang dikerjakan.",
+            s3: "Berkomunikasi dengan jelas dan terarah sehingga membantu kelancaran diskusi kelompok.",
+            s4: "Berkomunikasi sangat baik, runtut, dan mampu menjelaskan langkah penyelesaian SPLTV sehingga membantu teman sekelompok memahami konsep."
+          },
+          {
+            no: 3,
+            aspek: "Saling menghargai pendapat satu sama lain",
+            s1: "Tidak menghargai pendapat anggota kelompok dan bersikap acuh saat teman berpendapat.",
+            s2: "Menghargai pendapat anggota kelompok, namun kurang responsif dalam menanggapi masukan teman.",
+            s3: "Menghargai pendapat dan masukan setiap anggota kelompok dengan baik selama diskusi berlangsung.",
+            s4: "Sangat menghargai pendapat setiap anggota kelompok, mendengarkan dengan saksama, dan mendorong teman lain untuk turut menyampaikan pendapat."
+          }
+        ]
+      },
+      lkpd: {
+        mode: "group",
+        title: "Instrumen Penilaian LKPD",
+        rubricTitle: "Tabel Keterangan Rubrik Penilaian LKPD",
+        sheetName: "Penilaian LKPD",
+        maxScore: 16,
+        instruction: "Lembar penilaian ini diisi oleh guru berdasarkan produk tertulis hasil pengerjaan LKPD setiap kelompok (Sintaks 3–6) yang meliputi kelengkapan pencatatan data dan model matematika, ketepatan langkah perhitungan aljabar, ketelitian dalam pengecekan ulang dan pembuktian harga, serta keruntutan kesimpulan tertulis.",
+        shortAspects: [
+          "Identifikasi Masalah & Membentuk Model Matematika",
+          "Menerapkan Metode Penyelesaian yang Tepat",
+          "Ketelitian dalam Proses Penyelesaian & Pembuktian",
+          "Menarik Kesimpulan"
+        ],
+        details: [
+          {
+            no: 1,
+            aspek: "Identifikasi masalah & membentuk model matematika",
+            s1: "Data dari poster menu dicatat kurang lengkap, pemisalan variabel tidak jelas, dan persamaan SPLTV salah.",
+            s2: "Mencatat data menu dengan benar, tetapi masih keliru saat membuat pemisalan variabel atau menyusun ketiga persamaan SPLTV.",
+            s3: "Mencatat data dengan benar, membuat pemisalan variabel dengan jelas, dan menyusun 3 persamaan SPLTV dengan tepat.",
+            s4: "Mencatat seluruh data dengan sangat rapi, menguraikan masalah dengan jelas, serta menyusun pemisalan variabel dan 3 persamaan SPLTV dengan sangat tepat."
+          },
+          {
+            no: 2,
+            aspek: "Menerapkan metode penyelesaian yang tepat",
+            s1: "Tidak menuliskan alasan pemilihan metode dan langkah penyelesaian SPLTV tidak runtut.",
+            s2: "Memilih metode penyelesaian, tetapi langkah-langkah eliminasi/substitusi masih terputus atau kurang tepat.",
+            s3: "Menjelaskan alasan pemilihan metode dengan cukup jelas dan menerapkan langkah penyelesaian SPLTV secara runtut.",
+            s4: "Menjelaskan alasan pemilihan metode dengan logis dan menerapkan langkah penyelesaian SPLTV secara sangat runtut, sistematis, dan tepat."
+          },
+          {
+            no: 3,
+            aspek: "Ketelitian dalam proses penyelesaian & pembuktian",
+            s1: "Banyak kesalahan hitung, tidak mengecek ulang nilai ke 3 persamaan, dan salah membuktikan harga Platter D.",
+            s2: "Terdapat sedikit kesalahan hitung sehingga hasil akhir kurang tepat, atau pengecekan ulang pada 3 persamaan belum lengkap.",
+            s3: "Perhitungan benar, mengecek kembali nilai variabel ke 3 persamaan awal, serta menghitung selisih harga Platter D dengan tepat.",
+            s4: "Sangat teliti tanpa kesalahan hitung sedikit pun, mengecek ulang seluruh persamaan dengan cermat, dan membuktikan klaim harga Platter D dengan tepat."
+          },
+          {
+            no: 4,
+            aspek: "Menarik kesimpulan",
+            s1: "Tidak menuliskan kesimpulan atau isi kesimpulan tidak sesuai dengan langkah penyelesaian SPLTV.",
+            s2: "Menuliskan kesimpulan secara singkat, tetapi urutan langkah penyelesaian SPLTV belum lengkap.",
+            s3: "Menuliskan kesimpulan langkah-langkah penyelesaian SPLTV dengan urutan yang benar dan mudah dipahami.",
+            s4: "Menuliskan kesimpulan langkah-langkah penyelesaian masalah SPLTV secara lengkap, runtut, dan menggunakan bahasa yang jelas."
+          }
+        ]
+      },
+      presentasi: {
+        mode: "group",
+        title: "Instrumen Penilaian Presentasi Kelompok",
+        rubricTitle: "Tabel Keterangan Rubrik Presentasi Kelompok",
+        sheetName: "Presentasi Kelompok",
+        maxScore: 12,
+        instruction: "Lembar observasi ini diisi oleh guru pada saat kelompok mempresentasikan hasil diskusi dan menanggapi pertanyaan dari kelompok lain di depan kelas (Sintaks 6). Pilih skor 1, 2, 3, atau 4 sesuai dengan kriteria pada rubrik penilaian.",
+        shortAspects: [
+          "Kejelasan Penyampaian Hasil Diskusi",
+          "Ketepatan Penjelasan dan Bukti Perhitungan",
+          "Kemampuan Menanggapi Pertanyaan"
+        ],
+        details: [
+          {
+            no: 1,
+            aspek: "Kejelasan penyampaian hasil diskusi",
+            s1: "Suara pelan, terburu-buru, dan penjelasan sulit dipahami oleh teman sekelas.",
+            s2: "Penyampaian cukup jelas, tetapi masih sering membaca catatan dan kurang percaya diri.",
+            s3: "Menyampaikan hasil diskusi dengan suara yang jelas, runtut, dan mudah dipahami.",
+            s4: "Menyampaikan hasil diskusi dengan sangat jelas, percaya diri, runtut, dan menarik perhatian kelas."
+          },
+          {
+            no: 2,
+            aspek: "Ketepatan penjelasan dan bukti perhitungan",
+            s1: "Penjelasan model SPLTV dan pembuktian harga Platter D masih banyak kekeliruan.",
+            s2: "Menjelaskan hasil akhir dengan benar, tetapi kurang tepat saat menjelaskan langkah perhitungannya.",
+            s3: "Menjelaskan pemisalan variabel, model SPLTV, cara hitung, dan pembuktian Platter D dengan tepat.",
+            s4: "Menjelaskan seluruh proses dari awal hingga pembuktian klaim Platter D secara sangat detail, tepat, dan meyakinkan."
+          },
+          {
+            no: 3,
+            aspek: "Kemampuan menanggapi pertanyaan",
+            s1: "Tidak mampu menjawab pertanyaan atau menolak masukan dari kelompok lain.",
+            s2: "Mampu menjawab pertanyaan, tetapi jawabannya kurang tepat atau masih ragu-ragu.",
+            s3: "Mampu menjawab pertanyaan atau menanggapi masukan dari kelompok lain dengan cukup tepat dan sopan.",
+            s4: "Mampu menjawab pertanyaan dengan sangat tepat, logis, sopan, dan melibatkan anggota kelompok secara kompak."
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "spltv_final_assessment_v2";
+    let currentTab = "kritis";
+    let currentGroupFilter = "all";
+
+    function getDefaultState() {
+      const students = [];
+      for (let g = 0; g < 5; g++) {
+        const members = [];
+        for (let m = 0; m < 5; m++) {
+          members.push({
+            name: "",
+            kritis: [0, 0, 0],
+            kolaborasi: [0, 0, 0]
+          });
+        }
+        students.push(members);
+      }
+
+      const groupsAssessment = [];
+      for (let g = 0; g < 5; g++) {
+        groupsAssessment.push({
+          lkpd: [0, 0, 0, 0],
+          presentasi: [0, 0, 0]
+        });
+      }
+
+      return {
+        className: "",
+        teacherName: "",
+        students: students,
+        groups: groupsAssessment
+      };
+    }
+
+    let appState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    // Sinkronkan input Kelas & Nama Guru
+    const classInput = document.getElementById("className");
+    const teacherInput = document.getElementById("teacherName");
+    classInput.value = appState.className || "";
+    teacherInput.value = appState.teacherName || "";
+
+    classInput.addEventListener("input", (e) => {
+      appState.className = e.target.value;
+      saveState();
+    });
+
+    teacherInput.addEventListener("input", (e) => {
+      appState.teacherName = e.target.value;
+      saveState();
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["kritis", "kolaborasi", "lkpd", "presentasi"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+
+      // Filter kelompok hanya tampil pada penilaian individu (DPL)
+      const isStudentMode = INSTRUMENTS[tab].mode === "student";
+      document.getElementById("group-filter").style.display = isStudentMode ? "flex" : "none";
+
+      renderInstruction();
+      renderRubric();
+      renderAssessment();
+    }
+
+    function renderInstruction() {
+      const inst = INSTRUMENTS[currentTab];
+      document.getElementById("petunjuk-bar").innerHTML = `
+        <div><strong>Petunjuk Pengisian (${inst.title}):</strong> ${inst.instruction}</div>
+        <div class="petunjuk-meta">
+          Keterangan Skor: 1 = Perlu Bimbingan &nbsp;|&nbsp; 2 = Cukup &nbsp;|&nbsp; 3 = Baik &nbsp;|&nbsp; 4 = Sangat Baik &nbsp;•&nbsp;
+          Rumus Nilai Akhir: (Jumlah Skor / ${inst.maxScore}) × 100
+        </div>
+      `;
+    }
+
+    function toggleRubric() {
+      const content = document.getElementById("rubric-content");
+      const icon = document.getElementById("rubric-toggle-icon");
+      const isOpen = content.classList.toggle("open");
+      icon.textContent = isOpen ? "▲ Sembunyikan" : "▼ Tampilkan";
+    }
+
+    function renderRubric() {
+      const inst = INSTRUMENTS[currentTab];
+      document.getElementById("rubric-title").textContent = `📖 Lihat ${inst.rubricTitle}`;
+      
+      const rows = inst.details.map(item => `
+        <tr>
+          <td style="text-align:center; font-weight:600;">${item.no}</td>
+          <td><strong>${item.aspek}</strong></td>
+          <td>${item.s1}</td>
+          <td>${item.s2}</td>
+          <td>${item.s3}</td>
+          <td>${item.s4}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("rubric-content").innerHTML = `
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th style="width:40px;">No</th>
+              <th style="width:20%;">Aspek Penilaian</th>
+              <th style="width:19%;">Skor 1 (Perlu Bimbingan)</th>
+              <th style="width:19%;">Skor 2 (Cukup)</th>
+              <th style="width:19%;">Skor 3 (Baik)</th>
+              <th style="width:19%;">Skor 4 (Sangat Baik)</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function filterGroup(groupId, btn) {
+      currentGroupFilter = groupId;
+      document.querySelectorAll(".filter-pill").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      renderAssessment();
+    }
+
+    function calculateTotals(scores, maxScore) {
+      const sum = scores.reduce((a, b) => a + b, 0);
+      const finalVal = sum > 0 ? ((sum / maxScore) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+      return { sum, finalVal };
+    }
+
+    function renderAssessment() {
+      const container = document.getElementById("assessment-container");
+      const inst = INSTRUMENTS[currentTab];
+      const aspects = inst.shortAspects;
+      const numAspects = aspects.length;
+      container.innerHTML = "";
+
+      if (inst.mode === "student") {
+        // Mode Penilaian Individu per Kelompok (DPL Bernalar Kritis & Kolaborasi)
+        GROUPS.forEach((group, gIdx) => {
+          if (currentGroupFilter !== "all" && currentGroupFilter !== gIdx) return;
+
+          const members = appState.students[gIdx];
+          let rowsHtml = "";
+
+          members.forEach((student, mIdx) => {
+            const scores = student[currentTab];
+            const { sum, finalVal } = calculateTotals(scores, inst.maxScore);
+
+            let aspectCells = "";
+            for (let a = 0; a < numAspects; a++) {
+              let btns = "";
+              for (let s = 1; s <= 4; s++) {
+                const isSelected = scores[a] === s ? "selected" : "";
+                btns += `<button type="button" class="score-btn ${isSelected}" onclick="setStudentScore(${gIdx}, ${mIdx}, ${a}, ${s})">${s}</button>`;
+              }
+              aspectCells += `<td><div class="score-group">${btns}</div></td>`;
+            }
+
+            rowsHtml += `
+              <tr>
+                <td>
+                  <input 
+                    type="text" 
+                    class="student-input" 
+                    placeholder="Nama Peserta Didik ${mIdx + 1}..." 
+                    value="${escapeHtml(student.name)}"
+                    oninput="updateStudentName(${gIdx}, ${mIdx}, this.value)"
+                  />
+                </td>
+                ${aspectCells}
+                <td class="num-cell">${sum}</td>
+                <td class="num-cell"><span class="final-score">${finalVal}</span></td>
+              </tr>
+            `;
+          });
+
+          const card = document.createElement("div");
+          card.className = "group-card";
+          card.innerHTML = `
+            <div class="group-header ${group.css}">
+              <span>${group.name}</span>
+              <span style="font-size:0.8rem; font-weight:500;">Maksimal Skor: ${inst.maxScore}</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="assess-table">
+                <thead>
+                  <tr>
+                    <th class="col-name">Nama Peserta Didik</th>
+                    ${aspects.map(asp => `<th>${asp}<br><small>(Skor 1–4)</small></th>`).join("")}
+                    <th style="width:90px;">Jumlah Skor</th>
+                    <th style="width:100px;">Nilai Akhir</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        // Mode Penilaian per Kelompok (LKPD & Presentasi Kelompok)
+        let rowsHtml = "";
+        GROUPS.forEach((group, gIdx) => {
+          const scores = appState.groups[gIdx][currentTab];
+          const { sum, finalVal } = calculateTotals(scores, inst.maxScore);
+
+          let aspectCells = "";
+          for (let a = 0; a < numAspects; a++) {
+            let btns = "";
+            for (let s = 1; s <= 4; s++) {
+              const isSelected = scores[a] === s ? "selected" : "";
+              btns += `<button type="button" class="score-btn ${isSelected}" onclick="setGroupScore(${gIdx}, ${a}, ${s})">${s}</button>`;
+            }
+            aspectCells += `<td><div class="score-group">${btns}</div></td>`;
+          }
+
+          rowsHtml += `
+            <tr>
+              <td>
+                <div class="group-badge-label">
+                  <span class="dot" style="background:${group.color};"></span>
+                  <span>${group.name}</span>
+                </div>
+              </td>
+              ${aspectCells}
+              <td class="num-cell">${sum}</td>
+              <td class="num-cell"><span class="final-score">${finalVal}</span></td>
+            </tr>
+          `;
+        });
+
+        const card = document.createElement("div");
+        card.className = "group-card";
+        card.innerHTML = `
+          <div class="group-header" style="background:#eff6ff; color:#1e40af; border-left:5px solid #2563eb;">
+            <span>${inst.title} (Seluruh Kelompok)</span>
+            <span style="font-size:0.8rem; font-weight:500;">Maksimal Skor: ${inst.maxScore}</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="assess-table">
+              <thead>
+                <tr>
+                  <th class="col-name">Nama Kelompok</th>
+                  ${aspects.map(asp => `<th>${asp}<br><small>(Skor 1–4)</small></th>`).join("")}
+                  <th style="width:90px;">Jumlah Skor</th>
+                  <th style="width:100px;">Nilai Akhir</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function updateStudentName(gIdx, mIdx, val) {
+      appState.students[gIdx][mIdx].name = val;
+      saveState();
+    }
+
+    function setStudentScore(gIdx, mIdx, aspectIdx, scoreVal) {
+      const currentVal = appState.students[gIdx][mIdx][currentTab][aspectIdx];
+      appState.students[gIdx][mIdx][currentTab][aspectIdx] = (currentVal === scoreVal) ? 0 : scoreVal;
+      saveState();
+      renderAssessment();
+    }
+
+    function setGroupScore(gIdx, aspectIdx, scoreVal) {
+      const currentVal = appState.groups[gIdx][currentTab][aspectIdx];
+      appState.groups[gIdx][currentTab][aspectIdx] = (currentVal === scoreVal) ? 0 : scoreVal;
+      saveState();
+      renderAssessment();
+    }
+
+    function resetAllData() {
+      if (confirm("Yakin ingin menghapus seluruh data nama siswa, kelas, guru, dan skor penilaian?")) {
+        appState = getDefaultState();
+        classInput.value = "";
+        teacherInput.value = "";
+        saveState();
+        renderAssessment();
+      }
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Export langsung ke file Excel (.xlsx) dengan 4 Sheet Lengkap
+    function exportToExcel() {
+      const wb = XLSX.utils.book_new();
+      const teacher = appState.teacherName.trim() || "-";
+      const kelas = appState.className.trim() || "X";
+
+      ["kritis", "kolaborasi", "lkpd", "presentasi"].forEach(type => {
+        const inst = INSTRUMENTS[type];
+        const aspectHeaders = inst.shortAspects.map((a, idx) => `Aspek ${idx + 1}: ${a}`);
+
+        const headerCols = inst.mode === "student"
+          ? ["Kelompok", "Nama Peserta Didik", ...aspectHeaders, "Jumlah Skor", "Nilai Akhir"]
+          : ["Nama Kelompok", ...aspectHeaders, "Jumlah Skor", "Nilai Akhir"];
+
+        const wsData = [
+          ["REKAPITULASI " + inst.title.toUpperCase()],
+          ["Mata Pelajaran", "Matematika"],
+          ["Kelas / Fase / Semester", `${kelas} / Fase E / Semester I`],
+          ["Materi", "Sistem Persamaan Linear Tiga Variabel (SPLTV)"],
+          ["Nama Guru", teacher],
+          [],
+          headerCols
+        ];
+
+        if (inst.mode === "student") {
+          GROUPS.forEach((group, gIdx) => {
+            appState.students[gIdx].forEach((student, mIdx) => {
+              const scores = student[type];
+              const hasName = student.name.trim() !== "";
+              const hasScore = scores.some(s => s > 0);
+
+              if (hasName || hasScore) {
+                const sum = scores.reduce((a, b) => a + b, 0);
+                const finalScore = Number(((sum / inst.maxScore) * 100).toFixed(2));
+                wsData.push([
+                  group.name,
+                  student.name.trim() || `Peserta Didik ${mIdx + 1} (${group.name})`,
+                  ...scores,
+                  sum,
+                  finalScore
+                ]);
+              }
+            });
+          });
+
+          if (wsData.length === 7) {
+            wsData.push(["-", "Belum ada data peserta didik yang diinput", 0, 0, 0, 0, 0]);
+          }
+        } else {
+          GROUPS.forEach((group, gIdx) => {
+            const scores = appState.groups[gIdx][type];
+            const sum = scores.reduce((a, b) => a + b, 0);
+            const finalScore = Number(((sum / inst.maxScore) * 100).toFixed(2));
+            wsData.push([
+              group.name,
+              ...scores,
+              sum,
+              finalScore
+            ]);
+          });
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        ws["!cols"] = headerCols.map((_, idx) => {
+          if (idx === 0) return { wch: 22 };
+          if (inst.mode === "student" && idx === 1) return { wch: 28 };
+          return { wch: 22 };
+        });
+
+        XLSX.utils.book_append_sheet(wb, ws, inst.sheetName);
+      });
+
+      const safeClass = kelas.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const fileName = `Rekap_Penilaian_SPLTV_${safeClass}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+    }
+
+    // Inisialisasi tampilan awal
+    renderInstruction();
+    renderRubric();
+    renderAssessment();
+  </script>
+</body>
+</html>
